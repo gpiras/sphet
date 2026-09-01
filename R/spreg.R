@@ -231,6 +231,8 @@
 #' res <- spreg(PRICE ~ NROOM  +AGE, data = baltimore, listw = mat, 
 #' het = TRUE, verbose = FALSE, model = "sarar", Durbin = FALSE, q = 1)
 #' summary(res)
+#' coef(res)
+#' vcov(res)
 #' 
 #' res <- spreg(PRICE ~ NROOM + AGE + SQFT + NBATH, data = baltimore, listw = mat, 
 #' het = TRUE, verbose = FALSE, model = "sarar", Durbin = TRUE, q = 1)
@@ -257,8 +259,7 @@
 #' @keywords  models
 #' @export
 #' @importFrom methods as new
-#' @importFrom stats model.matrix model.response aggregate  coef coefficients fitted lm sd model.extract na.fail nlminb pchisq
-#' pnorm printCoefmat quantile residuals terms
+#' @importFrom stats model.matrix model.response aggregate  coef coefficients fitted lm sd model.extract na.fail nlminb pchisq pnorm printCoefmat quantile residuals terms
 #' @importFrom utils read.table write.table
 #' @import nlme
 #' @importFrom spdep  card  lag.listw  nb2listw  sym.attr.nb vi2mrc

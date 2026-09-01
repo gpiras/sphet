@@ -23,8 +23,6 @@
 #' @param R If given, simulations are used to compute distributions for the impact measures, returned as \code{mcmc} objects
 #' @param listw a listw object
 #' @param evalues vector of eigenvalues of spatial weights matrix for impacts calculations
-#' @param tol Argument passed to \code{mvrnorm}: tolerance (relative to largest variance) for numerical lack of positive-definiteness in the coefficient covariance matrix
-#' @param empirical Argument passed to \code{mvrnorm} (default FALSE): if true, the coefficients and their covariance matrix specify the empirical not population mean and covariance matrix
 #' @param Q default NULL, else an integer number of cumulative power series impacts to calculate if \code{tr} is given
 #' @param KPformula default FALSE, else inference of the impacts based on Kelejian and Piras (2020) 
 #' @param prt prints the KP summary of the VC matrix  
@@ -89,7 +87,7 @@
 #' @export
 #' @method impacts gstsls
 impacts.gstsls <- function(obj, ..., tr=NULL, R=NULL, listw=NULL, evalues=NULL,
-                           tol=1e-6, empirical=FALSE, Q=NULL, KPformula = FALSE, prt = TRUE) {
+                           Q=NULL, KPformula = FALSE, prt = TRUE) {
 
   
   
@@ -311,7 +309,7 @@ if((lambda > interval[2] ) | (lambda < interval[1])) warning("Value of the spati
   res <- spatialreg::intImpacts(rho=lambda, beta=beta, P=P, n=n, mu=mu,
                                 Sigma=Sigma, irho=irho, drop2beta=drop2beta, bnames=bnames,
                                 interval=interval, type = type, tr=tr, R=R, listw=listw, evalues=evalues,
-                                tol=tol, empirical=empirical, Q=Q, icept=icept, iicept=iicept, p=p, zero_fill = zero_fill)
+                                Q=Q, icept=icept, iicept=iicept, p=p, zero_fill = zero_fill)
   
   attr(res, "iClass") <- class(object)
   
@@ -328,8 +326,6 @@ if((lambda > interval[2] ) | (lambda < interval[1])) warning("Value of the spati
 #' @param R If given, simulations are used to compute distributions for the impact measures, returned as \code{mcmc} objects
 #' @param listw a listw object
 #' @param evalues vector of eigenvalues of spatial weights matrix for impacts calculations
-#' @param tol Argument passed to \code{mvrnorm}: tolerance (relative to largest variance) for numerical lack of positive-definiteness in the coefficient covariance matrix
-#' @param empirical Argument passed to \code{mvrnorm} (default FALSE): if true, the coefficients and their covariance matrix specify the empirical not population mean and covariance matrix
 #' @param Q default NULL, else an integer number of cumulative power series impacts to calculate if \code{tr} is given
 #' @param KPformula default FALSE, else inference of the impacts based on Kelejian and Piras (2020) 
 #' @param prt prints the KP summary of the VC matrix   
@@ -411,7 +407,7 @@ if((lambda > interval[2] ) | (lambda < interval[1])) warning("Value of the spati
 #' @export
 #' @method impacts stsls_sphet
 impacts.stsls_sphet <- function(obj, ..., tr=NULL, R=NULL, listw=NULL,
-                                evalues=NULL, tol=1e-6, empirical=FALSE, Q=NULL, 
+                                evalues=NULL, Q=NULL, 
                                 KPformula = FALSE, prt = TRUE) {
   
   
@@ -638,7 +634,7 @@ impacts.stsls_sphet <- function(obj, ..., tr=NULL, R=NULL, listw=NULL,
   res <- spatialreg::intImpacts(rho=lambda, beta=beta, P=P, n=n, mu=mu,
                                 Sigma=Sigma, irho=irho, drop2beta=drop2beta, bnames=bnames,
                                 interval=interval, type = type, tr=tr, R=R, listw=listw, evalues=evalues,
-                                tol=tol, empirical=empirical, Q=Q, icept=icept, iicept=iicept, p=p, 
+                                Q=Q, icept=icept, iicept=iicept, p=p, 
                                 zero_fill = zero_fill)
     
   attr(res, "iClass") <- class(object)
@@ -656,8 +652,6 @@ impacts.stsls_sphet <- function(obj, ..., tr=NULL, R=NULL, listw=NULL,
 #' @param R If given, simulations are used to compute distributions for the impact measures, returned as \code{mcmc} objects
 #' @param listw a listw object
 #' @param evalues vector of eigenvalues of spatial weights matrix for impacts calculations
-#' @param tol Argument passed to \code{mvrnorm}: tolerance (relative to largest variance) for numerical lack of positive-definiteness in the coefficient covariance matrix
-#' @param empirical Argument passed to \code{mvrnorm} (default FALSE): if true, the coefficients and their covariance matrix specify the empirical not population mean and covariance matrix
 #' @param Q default NULL, else an integer number of cumulative power series impacts to calculate if \code{tr} is given
 #' @param ... Arguments passed through to methods in the \pkg{coda} package 
 
@@ -740,7 +734,7 @@ impacts.stsls_sphet <- function(obj, ..., tr=NULL, R=NULL, listw=NULL,
 #' @method impacts ols_sphet
 
 impacts.ols_sphet <- function(obj, ..., tr=NULL, R=NULL, listw=NULL,
-                              evalues=NULL, tol=1e-6, empirical=FALSE, Q=NULL){
+                              evalues=NULL, Q=NULL){
   
   
   if(isFALSE(obj$Durbin) && !is.formula(obj$Durbin)) 
@@ -922,8 +916,6 @@ impacts.ols_sphet <- function(obj, ..., tr=NULL, R=NULL, listw=NULL,
 #' @param R If given, simulations are used to compute distributions for the impact measures, returned as \code{mcmc} objects
 #' @param listw a listw object
 #' @param evalues vector of eigenvalues of spatial weights matrix for impacts calculations
-#' @param tol Argument passed to \code{mvrnorm}: tolerance (relative to largest variance) for numerical lack of positive-definiteness in the coefficient covariance matrix
-#' @param empirical Argument passed to \code{mvrnorm} (default FALSE): if true, the coefficients and their covariance matrix specify the empirical not population mean and covariance matrix
 #' @param Q default NULL, else an integer number of cumulative power series impacts to calculate if \code{tr} is given
 #' @param ... Arguments passed through to methods in the \pkg{coda} package 
 
@@ -952,7 +944,7 @@ impacts.ols_sphet <- function(obj, ..., tr=NULL, R=NULL, listw=NULL,
 #' @method impacts error_sphet
 
 impacts.error_sphet <- function(obj, ..., tr=NULL, R=NULL, listw=NULL,
-                              evalues=NULL, tol=1e-6, empirical=FALSE, Q=NULL){
+                              evalues=NULL, Q=NULL){
   
   
   if(isFALSE(obj$Durbin) && !is.formula(obj$Durbin)) 

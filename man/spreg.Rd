@@ -259,6 +259,8 @@ instruments = ~GAR + PATIO)
 res <- spreg(PRICE ~ NROOM  +AGE, data = baltimore, listw = mat, 
 het = TRUE, verbose = FALSE, model = "sarar", Durbin = FALSE, q = 1)
 summary(res)
+coef(res)
+vcov(res)
 
 res <- spreg(PRICE ~ NROOM + AGE + SQFT + NBATH, data = baltimore, listw = mat, 
 het = TRUE, verbose = FALSE, model = "sarar", Durbin = TRUE, q = 1)

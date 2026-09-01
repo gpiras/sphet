@@ -4,17 +4,7 @@
 \alias{impacts.ols_sphet}
 \title{Generate impacts for objects of class ols_sphet created in sphet}
 \usage{
-\method{impacts}{ols_sphet}(
-  obj,
-  ...,
-  tr = NULL,
-  R = NULL,
-  listw = NULL,
-  evalues = NULL,
-  tol = 1e-06,
-  empirical = FALSE,
-  Q = NULL
-)
+\method{impacts}{ols_sphet}(obj, ..., tr = NULL, R = NULL, listw = NULL, evalues = NULL, Q = NULL)
 }
 \arguments{
 \item{obj}{A spreg spatial regression object created by \code{spreg} with model ="lag"}
@@ -28,10 +18,6 @@
 \item{listw}{a listw object}
 
 \item{evalues}{vector of eigenvalues of spatial weights matrix for impacts calculations}
-
-\item{tol}{Argument passed to \code{mvrnorm}: tolerance (relative to largest variance) for numerical lack of positive-definiteness in the coefficient covariance matrix}
-
-\item{empirical}{Argument passed to \code{mvrnorm} (default FALSE): if true, the coefficients and their covariance matrix specify the empirical not population mean and covariance matrix}
 
 \item{Q}{default NULL, else an integer number of cumulative power series impacts to calculate if \code{tr} is given}
 }

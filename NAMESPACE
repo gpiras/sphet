@@ -49,7 +49,12 @@ importFrom(stats,
   na.fail,
   nlminb,
   pchisq,
-  sd
+  pnorm,
+  printCoefmat,
+  quantile,
+  residuals,
+  sd,
+  terms
 )
 importFrom(stringr,str_remove)
 importFrom(utils,
