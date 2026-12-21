@@ -920,9 +920,25 @@ errorgmm <- function(formula, data, q = 2, listw, listw2, endog,
     }
   }
   else{  
-    
-    x <- x
-    Hin <- x
+    # The transformed regressors X - rho W X lie in the span of X and WX,
+    # so WX (and W^2 X when q = 2) must be among the instruments.
+    if (k > 1 || (k == 1 && K == 1)) {
+      wx <- matrix(nrow = n, ncol = (k  - (K - 1)))
+      for (i in K:k) {
+        Wx <- Ws %*% x[, i]
+        wx[, (i - (K - 1))] <- as.matrix(Wx)
+      }
+      if(q == 2)   wwx <- as.matrix(Ws %*% wx)
+      if( K == 2){
+        if(q == 1) Hin <- cbind(x, wx)
+        if(q == 2) Hin <- cbind(x, wx, wwx)
+      }
+      else{
+        if(q == 1) Hin <- cbind(1, x, wx)
+        if(q == 2) Hin <- cbind(1, x, wx, wwx)
+      }
+    }
+    else Hin <- x
     
   }
   
@@ -933,7 +949,15 @@ errorgmm <- function(formula, data, q = 2, listw, listw2, endog,
     endog <- as.matrix(lm(endog, data, na.action=na.action, method="model.frame"))
     instruments <- as.matrix(lm(instruments, data, na.action=na.action, method="model.frame"))
 
-    AddH <- cbind(instruments)
+    if(lag.instr) {
+      winst <- Ws %*% instruments
+      if(q == 1) AddH <- cbind(instruments, as.matrix(winst))
+      if(q == 2) {
+        wwinst <- Ws %*% winst
+        AddH <- cbind(instruments, as.matrix(winst), as.matrix(wwinst))
+      }
+    }
+    else AddH <- instruments
     
     Zmat<- cbind(x, endog)            
     colnames(Zmat) <- c(colnames(x), colnames(endog)) 
@@ -944,6 +968,9 @@ errorgmm <- function(formula, data, q = 2, listw, listw2, endog,
     Hmat <- Hin
     Zmat<- as.matrix(x)
   }
+  
+  #only linear independent columns
+  Hmat <- Hmat[, qr(Hmat)$pivot[seq_len(qr(Hmat)$rank)], drop = FALSE]
   
   firststep <- spatial.ivreg(y = y , Zmat = Zmat, Hmat = Hmat, HAC = HAC, het = het)
   ubase <- residuals(firststep)
