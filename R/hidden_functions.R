@@ -921,22 +921,16 @@ errorgmm <- function(formula, data, q = 2, listw, listw2, endog,
   }
   else{  
     # The transformed regressors X - rho W X lie in the span of X and WX,
-    # so WX (and W^2 X when q = 2) must be among the instruments.
+    # so X and WX are the instruments here. W^2 X is only needed when the
+    # model has Durbin terms (then the regressors include WX - rho W^2 X).
     if (k > 1 || (k == 1 && K == 1)) {
       wx <- matrix(nrow = n, ncol = (k  - (K - 1)))
       for (i in K:k) {
         Wx <- Ws %*% x[, i]
         wx[, (i - (K - 1))] <- as.matrix(Wx)
       }
-      if(q == 2)   wwx <- as.matrix(Ws %*% wx)
-      if( K == 2){
-        if(q == 1) Hin <- cbind(x, wx)
-        if(q == 2) Hin <- cbind(x, wx, wwx)
-      }
-      else{
-        if(q == 1) Hin <- cbind(1, x, wx)
-        if(q == 2) Hin <- cbind(1, x, wx, wwx)
-      }
+      if (K == 2) Hin <- cbind(x, wx)
+      else Hin <- cbind(1, x, wx)
     }
     else Hin <- x
     
