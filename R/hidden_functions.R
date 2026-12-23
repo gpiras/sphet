@@ -821,8 +821,9 @@ errorgmm <- function(formula, data, q = 2, listw, listw2, endog,
         
         
         x <- cbind(onx, onboth, wonboth, wonxl)
+        wx <- Ws %*% x
         colnames(x) <- c(nmonx,nmonb,nmwonb,nmwonxl)
-        Hin <- cbind(1, x)
+        Hin <- cbind(1, x, wx)
         #print(head(x))
         #print(head(Hin))
         
@@ -880,8 +881,9 @@ errorgmm <- function(formula, data, q = 2, listw, listw2, endog,
           
           
           x <- cbind(onx, onboth, wonboth, wonxl)
+          wx <- Ws %*% x
           colnames(x) <- c(nmonx,nmonb,nmwonb,nmwonxl)
-          Hin <- x
+          Hin <- cbind(x, wx)
           #print(head(x))
           #print(head(Hin))
           
@@ -892,8 +894,9 @@ errorgmm <- function(formula, data, q = 2, listw, listw2, endog,
           #wwxdur <- as.matrix(Ws %*% wxdur)
           
           x <- cbind(x, wxdur)
+          wx <- Ws %*% x[,-which(names(x)) == "(Intercept)"]
           colnames(x) <- c(xcolnames, paste("lag_",colnames(xdur),sep =""))
-          Hin <- x
+          Hin <- cbind(x, wx)
           #print(head(x))
           #print(head(Hin))
         }
@@ -912,19 +915,31 @@ errorgmm <- function(formula, data, q = 2, listw, listw2, endog,
         
       } 
       
+      wwx <- Ws %*% wx
       x <- cbind(x, wx)  
       colnames(x) <-  c(xcolnames, paste("lag_", xcolnames[-1], sep=""))
-      if(K == 1)  Hin <- cbind(1, x)
-      if(K == 2)  Hin <- cbind(x) 
+      if(K == 1)  Hin <- cbind(1, x, wwx)
+      if(K == 2)  Hin <- cbind(x, wwx) 
       
     }
   }
   else{  
     
-    x <- x
-    Hin <- x
+    if (k > 1 || (k == 1 && K == 1)) {
+      
+      wx <- matrix(nrow = n, ncol = (k  - (K - 1)))
+      for (i in K:k) {
+        Wx <- Ws %*% x[, i]
+        wx[, (i - (K - 1))] <- as.matrix(Wx)
+      }
+      
+      
+      Hin <- cbind(x, wx)
+    }
     
+    else Hin <- cbind(1, x, wx)
   }
+  
   
   
   if (!is.null(endog) && is.null(instruments)) stop("No instruments specified for the endogenous variable in the model")
@@ -933,17 +948,32 @@ errorgmm <- function(formula, data, q = 2, listw, listw2, endog,
     endog <- as.matrix(lm(endog, data, na.action=na.action, method="model.frame"))
     instruments <- as.matrix(lm(instruments, data, na.action=na.action, method="model.frame"))
 
-    AddH <- cbind(instruments)
+    if(lag.instr) {
+      winst <- Ws %*% instruments
+      
+      if(q == 1)      AddH <- cbind(instruments, as.matrix(winst))        
+      if(q == 2) {     
+        
+        wwinst<- Ws %*% winst	
+        AddH <- cbind(instruments, as.matrix(winst), as.matrix(wwinst))        
+        
+      }
+    }
+    else  AddH <- cbind(instruments)
+    
     
     Zmat<- cbind(x, endog)            
     colnames(Zmat) <- c(colnames(x), colnames(endog)) 
     Hmat<-cbind(Hin, AddH)
     
   }
+  
   else {
     Hmat <- Hin
     Zmat<- as.matrix(x)
   }
+  
+  Hmat <- Hmat[, qr(Hmat)$pivot[seq_len(qr(Hmat)$rank)]]
   
   firststep <- spatial.ivreg(y = y , Zmat = Zmat, Hmat = Hmat, HAC = HAC, het = het)
   ubase <- residuals(firststep)
@@ -1026,7 +1056,6 @@ errorgmm <- function(formula, data, q = 2, listw, listw2, endog,
   yt  <- y - rhotilde * Ws %*% y
   wZmat <- Ws %*% Zmat
   Zt <- Zmat - rhotilde * wZmat
-  
   secondstep <- spatial.ivreg(y = yt , Zmat = Zt, Hmat = Hmat, het = het, HAC = HAC)
   delta <- coefficients(secondstep)
   utildeb <- y - Zmat %*% delta

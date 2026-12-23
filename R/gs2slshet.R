@@ -273,6 +273,7 @@ results<-list(coefficients=coeff,var=Omfinal$VarCov, s2=s2, call=cl, residuals=a
 else{
 	##this is an error model estimated by ols
 firststep<-lm(y~x-1)
+print(firststep$coefficients)
 ubase<-residuals(firststep)
 
 int1<-Ggfastfast(listw=listw,ubase,n, zero.policy = zero.policy)
@@ -296,7 +297,7 @@ optres1<-nlminb(pars, arg, lower= -0.9 + .Machine$double.eps , upper= 0.9 -  .Ma
 GMMfeas3<-nlminb(param, arg1, lower= -0.9 + .Machine$double.eps , upper= 0.9 -  .Machine$double.eps,control=list(abs.tol=abs.tol,rel.tol=rel.tol),v=int1, VC=fi$nlw)
 
 rhotilde<- GMMfeas3$par
-# print(rhotilde)
+print(rhotilde)
 
 fi1<-fierror(x,listw,ubase,rhotilde,n,inverse=inverse,eps=eps)
 Om<-Omega(n,gamma=fi1$res1, H=x, param=rhotilde,G=int1$bigG,FIinv=fi1$nlw,a=fi1$a,FI=fi1$nl,P=fi1$P,gammas=fi1$gammas,Ws=fi1$Ws) ## in an error model H=X
@@ -308,7 +309,9 @@ xt <- x - rhotilde * lag.listw(listw,x, zero.policy=zero.policy)
 colnames(xt)<-xcolnames
 
 secstepb<-lm(yt~xt-1)
-
+print(head(yt))
+print(head(xt))
+print(coefficients(secstepb))
 utildeb<-y - x %*% as.matrix(coefficients(secstepb)) 
 
 int1b<-Ggfastfast(listw, utildeb,n, zero.policy = zero.policy)

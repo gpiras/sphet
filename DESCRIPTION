@@ -1,7 +1,7 @@
 Package: sphet
-Version: 2.1-3
+Version: 2.1-4
 Encoding: UTF-8
-Date: 2026-09-01
+Date: 2026-12-23
 Title: Estimation of Spatial Autoregressive Models with and without Heteroskedastic Innovations
 Authors@R: c(person("Gianfranco", "Piras", role = c("aut", "cre"), 
             email = "gpiras@mac.com", 
@@ -18,4 +18,4 @@ Description: Functions for fitting Cliff-Ord-type spatial autoregressive models 
 License: GPL-2
 LazyLoad: yes
 LazyData: no
-Config/roxygen2/version: 8.1.0
+Config/roxygen2/version: 8.1.1
