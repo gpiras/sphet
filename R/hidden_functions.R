@@ -894,7 +894,11 @@ errorgmm <- function(formula, data, q = 2, listw, listw2, endog,
           #wwxdur <- as.matrix(Ws %*% wxdur)
           
           x <- cbind(x, wxdur)
+<<<<<<< HEAD
           wx <- Ws %*% x[,-which(names(x)) == "(Intercept)"]
+=======
+          wx <- Ws %*% x[,-which(names(x) == "(Intercept)")]
+>>>>>>> d09489f (fixed pull request from #charlescoverdale)
           colnames(x) <- c(xcolnames, paste("lag_",colnames(xdur),sep =""))
           Hin <- cbind(x, wx)
           #print(head(x))
@@ -917,7 +921,11 @@ errorgmm <- function(formula, data, q = 2, listw, listw2, endog,
       
       wwx <- Ws %*% wx
       x <- cbind(x, wx)  
+<<<<<<< HEAD
       colnames(x) <-  c(xcolnames, paste("lag_", xcolnames[-1], sep=""))
+=======
+      colnames(x) <-  c(xcolnames, paste("lag_", xcolnames[K:k], sep=""))
+>>>>>>> d09489f (fixed pull request from #charlescoverdale)
       if(K == 1)  Hin <- cbind(1, x, wwx)
       if(K == 2)  Hin <- cbind(x, wwx) 
       
@@ -934,10 +942,17 @@ errorgmm <- function(formula, data, q = 2, listw, listw2, endog,
       }
       
       
+<<<<<<< HEAD
       Hin <- cbind(x, wx)
     }
     
     else Hin <- cbind(1, x, wx)
+=======
+      Hin <- x
+    }
+    
+    else Hin <- cbind(1, x)
+>>>>>>> d09489f (fixed pull request from #charlescoverdale)
   }
   
   
