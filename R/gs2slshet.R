@@ -210,7 +210,7 @@ else pars<-initial.value
 optres1<-nlminb(pars, arg, lower= -0.9 + .Machine$double.eps , upper= 0.9 -  .Machine$double.eps,control=list(abs.tol=abs.tol,rel.tol=rel.tol),v=int1)
 
 		param<-optres1$par
-		# print(param)
+		#print(param)
 		reg<-x
 		u<-ubase
 		toinst<-wy
@@ -222,7 +222,7 @@ GMMfeas3<-nlminb(param, arg1, lower= -0.9 + .Machine$double.eps , upper= 0.9 -  
 
 
 rhotilde <- GMMfeas3$par
-# print(rhotilde)
+print(rhotilde)
 
 fi1<-fifour(x,listw,instr,ubase,wy,rhotilde,n,inverse=inverse,eps=eps, zero.policy = zero.policy)
 Om<-Omega(n,gamma=fi1$res1,H=fi1$instr,param=rhotilde,G=int1$bigG,FIinv=fi1$nlw,a=fi1$a,FI=fi1$nl,P=fi1$P,gammas=fi1$gammas,Ws=fi1$Ws)

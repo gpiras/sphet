@@ -895,6 +895,7 @@ errorgmm <- function(formula, data, q = 2, listw, listw2, endog,
           
           x <- cbind(x, wxdur)
           wx <- Ws %*% x[,-which(names(x) == "(Intercept)")]
+          #wx <- Ws %*% x[,-which(names(x) == "(Intercept)")]
           colnames(x) <- c(xcolnames, paste("lag_",colnames(xdur),sep =""))
           Hin <- cbind(x, wx)
           #print(head(x))
@@ -928,16 +929,19 @@ errorgmm <- function(formula, data, q = 2, listw, listw2, endog,
     if (k > 1 || (k == 1 && K == 1)) {
       
       wx <- matrix(nrow = n, ncol = (k  - (K - 1)))
+      
       for (i in K:k) {
         Wx <- Ws %*% x[, i]
         wx[, (i - (K - 1))] <- as.matrix(Wx)
       }
       
       
-      Hin <- x
+      Hin <- cbind(1, x, wx)
+      
     }
-    
-    else Hin <- cbind(1, x)
+   
+     else Hin <-  x
+   
   }
   
   
@@ -994,7 +998,7 @@ errorgmm <- function(formula, data, q = 2, listw, listw2, endog,
                     upper= 0.9 -  .Machine$double.eps, control= control, 
                     v = Ggmat, verbose = verbose)
     rhotilde<-optres$par
-    
+    print(rhotilde)
     
     if(step1.c){
       gmm.weghts1.c<-psirhorho_het(rhotilde, ubase, Hmat, Zmat, Ws, step1.c = TRUE)
