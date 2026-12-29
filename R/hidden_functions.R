@@ -889,13 +889,12 @@ errorgmm <- function(formula, data, q = 2, listw, listw2, endog,
           
         }
         else{
-          
+          #print(head(xdur))
           wxdur <-  as.matrix(Ws %*% xdur)
           #wwxdur <- as.matrix(Ws %*% wxdur)
           
           x <- cbind(x, wxdur)
-          wx <- Ws %*% x[,-which(names(x) == "(Intercept)")]
-          #wx <- Ws %*% x[,-which(names(x) == "(Intercept)")]
+          wx <- Ws %*% x[,-which(colnames(x) == "(Intercept)")]
           colnames(x) <- c(xcolnames, paste("lag_",colnames(xdur),sep =""))
           Hin <- cbind(x, wx)
           #print(head(x))
@@ -998,7 +997,7 @@ errorgmm <- function(formula, data, q = 2, listw, listw2, endog,
                     upper= 0.9 -  .Machine$double.eps, control= control, 
                     v = Ggmat, verbose = verbose)
     rhotilde<-optres$par
-    print(rhotilde)
+    
     
     if(step1.c){
       gmm.weghts1.c<-psirhorho_het(rhotilde, ubase, Hmat, Zmat, Ws, step1.c = TRUE)
@@ -1063,13 +1062,12 @@ errorgmm <- function(formula, data, q = 2, listw, listw2, endog,
   secondstep <- spatial.ivreg(y = yt , Zmat = Zt, Hmat = Hmat, het = het, HAC = HAC)
   delta <- coefficients(secondstep)
   utildeb <- y - Zmat %*% delta
- 
+  
   if(het){
     
     
     Ggmat <- gg_het(Ws, utildeb, n)
     gmm.weghts <- psirhorho_het(rhotilde, utildeb, Hmat, Zmat, Ws, step1.c = FALSE)
-    
     optres <- nlminb(rhotilde, optimfunct_eff, v = Ggmat, 
                      vcmat = gmm.weghts$Phiinv, verbose = verbose, 
                      lower = -0.9 + .Machine$double.eps , 
